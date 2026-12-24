@@ -39,8 +39,13 @@ function scoresOf(s) {
   return {
     clean: Math.max(0, Math.min(100, s.realPct || 0)),
     noBubble: Math.max(20, Math.min(100, Math.round(100 - (sig.adPhrases / samp) * 100))),
-    cross: Math.max(30, Math.min(100, Math.round(50 + (sig.revisit / samp) * 100)))
+    // 재방문 건수를 세지 않은 기록은 점수를 지어내지 않고 비워 둔다
+    cross: sig.revisit == null ? null : Math.max(30, Math.min(100, Math.round(50 + (sig.revisit / samp) * 100)))
   };
+}
+
+function scoreText(v) {
+  return v == null ? "미측정" : String(v);
 }
 
 function barColor(v) {
@@ -172,14 +177,14 @@ function renderList() {
         </div>
         <div class="ax-row">
           <span class="ax-lbl">재방문·교차</span>
-          <div class="ax-track"><div class="ax-fill" style="width:${sc.cross}%;background:${barColor(sc.cross)};"></div></div>
-          <span class="ax-val">${sc.cross}</span>
+          <div class="ax-track"><div class="ax-fill" style="width:${sc.cross ?? 0}%;background:${barColor(sc.cross ?? 0)};"></div></div>
+          <span class="ax-val"${sc.cross == null ? ' style="width:auto;flex:none;white-space:nowrap;font-size:11px;color:var(--ink-3);"' : ""}>${scoreText(sc.cross)}</span>
         </div>
       </div>
 
       <div class="signals">
         <div class="sig"><b>${sig.receiptOrOwn}건</b><span>내돈내산·순수</span></div>
-        <div class="sig"><b>${sig.revisit}건</b><span>재방문·단골</span></div>
+        <div class="sig"><b>${sig.revisit == null ? "미측정" : sig.revisit + "건"}</b><span>재방문·단골</span></div>
         <div class="sig"><b style="color:${sig.adPhrases ? 'var(--ad)' : 'var(--ink)'};">${sig.adPhrases}건</b><span>협찬·이벤트</span></div>
       </div>
 
@@ -199,7 +204,7 @@ function renderList() {
         ${hasCoords ? `<div class="map-wrap"><iframe class="map-frame" src="${mapSrc}" loading="lazy"></iframe></div>` : ""}
         ${safeMap ? `<div class="copy-box" style="margin-top:8px;word-break:break-all;font-size:12px;">${esc(safeMap)}<div style="color:var(--ink-3);font-size:11px;margin-top:4px;">길게 눌러 복사해서 브라우저에 붙여 넣어 여세요.</div></div>` : ""}
       ` : ""}
-      ${openShare === s.id ? `<div class="copy-box" style="margin-top:8px;white-space:pre-line;font-size:12px;">${esc(`${s.name} (${s.area})\n찐리뷰 추정 ${s.realPct}% · ${s.verdictLabel}\n3축 점수: 청정 ${sc.clean} / 무거품 ${sc.noBubble} / 교차 ${sc.cross}${(s.praised||[]).length ? "\n추천: " + s.praised.slice(0,2).join(", ") : ""}${(s.cons||[]).length ? "\n체크: " + s.cons[0] : ""}`)}<div style="color:var(--ink-3);font-size:11px;margin-top:4px;">길게 눌러 복사해서 친구에게 보내 보세요!</div></div>` : ""}
+      ${openShare === s.id ? `<div class="copy-box" style="margin-top:8px;white-space:pre-line;font-size:12px;">${esc(`${s.name} (${s.area})\n찐리뷰 추정 ${s.realPct}% · ${s.verdictLabel}\n3축 점수: 청정 ${sc.clean} / 무거품 ${sc.noBubble} / 교차 ${scoreText(sc.cross)}${(s.praised||[]).length ? "\n추천: " + s.praised.slice(0,2).join(", ") : ""}${(s.cons||[]).length ? "\n체크: " + s.cons[0] : ""}`)}<div style="color:var(--ink-3);font-size:11px;margin-top:4px;">길게 눌러 복사해서 친구에게 보내 보세요!</div></div>` : ""}
       <input class="my-note" data-memo="${esc(s.id)}" value="${esc(my.memo||'')}" placeholder="내 한 줄 평 메모 (자동 저장)">
     </article>`;
   }).join("");
@@ -283,21 +288,23 @@ document.getElementById("mAddBtn").onclick = () => {
   const v = verdictOf(adPct);
   const existing = ls.get("rt_ids", null);
   const ids = existing ? [...existing] : [];
-  const id = "s" + (ids.length + 1);
+  const revisitRaw = parseInt(document.getElementById("mRevisit").value, 10);
+  const revisit = Number.isNaN(revisitRaw) ? null : Math.max(0, Math.min(samples, revisitRaw));
+  // 중간 기록을 지운 뒤 추가해도 남은 기록과 id가 겹치지 않게 가장 큰 번호 다음을 쓴다
+  const id = "s" + (Math.max(0, ...ids.map(x => parseInt(String(x).slice(1), 10) || 0)) + 1);
   const rawMap = document.getElementById("mMap").value.trim();
   const item = {
     id, name,
     area: document.getElementById("mArea").value.trim() || "미분류",
     adPct, realPct, samples,
     verdict: v.code, verdictLabel: v.label,
-    scores: { clean: realPct, noBubble: Math.max(30, realPct), cross: 70 },
     mapUrl: /^https:\/\//.test(rawMap) ? rawMap : "",
     praised: document.getElementById("mPraise").value.split(",").map(x => x.trim()).filter(Boolean),
     cons: document.getElementById("mCon").value.split(",").map(x => x.trim()).filter(Boolean),
     signals: {
       adPhrases: Math.round(samples * adPct / 100),
       receiptOrOwn: Math.round(samples * realPct / 100),
-      revisit: Math.max(0, Math.round(samples * realPct / 250))
+      revisit
     },
     note: "직접 기록한 판독 결과예요."
   };
@@ -306,6 +313,7 @@ document.getElementById("mAddBtn").onclick = () => {
   ls.set("rt_item_" + id, item);
   document.getElementById("mName").value = "";
   document.getElementById("mArea").value = "";
+  document.getElementById("mRevisit").value = "";
   document.getElementById("mPraise").value = "";
   document.getElementById("mCon").value = "";
   document.getElementById("mMap").value = "";
@@ -335,7 +343,7 @@ function renderCompare() {
         <div style="font-size:16px;font-weight:800;margin-bottom:6px;">${esc(s.name)}</div>
         <div class="cmp-row"><span class="cmp-lbl">판정</span>${esc(s.verdictLabel)}</div>
         <div class="cmp-row"><span class="cmp-lbl">찐리뷰 추정</span><b style="color:${col};">${s.realPct}%</b></div>
-        <div class="cmp-row"><span class="cmp-lbl">청정 · 무거품 · 교차</span>${sc.clean} / ${sc.noBubble} / ${sc.cross}</div>
+        <div class="cmp-row"><span class="cmp-lbl">청정 · 무거품 · 교차</span>${sc.clean} / ${sc.noBubble} / ${scoreText(sc.cross)}</div>
         <div class="cmp-row"><span class="cmp-lbl">표본 수</span>${s.samples}건</div>
         <div class="cmp-row"><span class="cmp-lbl">칭찬 메뉴</span>${esc((s.praised||[]).join(", ") || "-")}</div>
         <div class="cmp-row"><span class="cmp-lbl">솔직 단점</span>${esc((s.cons||[]).join(", ") || "-")}</div>
