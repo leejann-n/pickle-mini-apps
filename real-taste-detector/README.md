@@ -7,7 +7,7 @@
 Pickle 미니앱 스토어 공개 · 2026-12-24 · <code>real-taste-detector</code></sub></p>
 
 <p>
-  <img src="https://img.shields.io/badge/Single_HTML-E03E36?style=for-the-badge&logo=html5&logoColor=white" alt="Single HTML" height="26">
+  <img src="https://img.shields.io/badge/HTML_CSS_JS-E03E36?style=for-the-badge&logo=html5&logoColor=white" alt="HTML + CSS + JS" height="26">
   <img src="https://img.shields.io/badge/Zero_Backend-1C1917?style=for-the-badge" alt="Zero Backend" height="26">
   <img src="https://img.shields.io/badge/Pickle_Store-Published-0D9468?style=for-the-badge" alt="Pickle Store Published" height="26">
 </p>
@@ -87,7 +87,7 @@ Pickle 미니앱 스토어 공개 · 2026-12-24 · <code>real-taste-detector</co
 
 ## 기술 메모
 
-- 단일 HTML 파일(`index.html`) — HTML·CSS·JavaScript가 한 파일에 들어 있어 외부 빌드 없이 바로 열 수 있습니다.
+- `index.html` + `style.css` + `app.js` — 마크업·스타일·스크립트를 분리한 무빌드 · 무외부 의존성 정적 웹 구조입니다. 외부 빌드 없이 바로 열 수 있습니다.
 - 모든 기록은 브라우저 `localStorage`에만 저장됩니다. 서버도 외부 API도 없습니다.
 - 모바일 우선 UI: `viewport-fit=cover` · `env(safe-area-inset-bottom)` 대응.
 - 외부 스크립트·스타일시트·웹폰트 파일을 불러오지 않습니다.
@@ -96,6 +96,8 @@ Pickle 미니앱 스토어 공개 · 2026-12-24 · <code>real-taste-detector</co
 
 ```text
 real-taste-detector/index.html    # 브라우저에서 열기 (또는 GitHub Pages 등 정적 호스팅)
+real-taste-detector/style.css     # 스타일 (index.html과 같은 폴더에 유지)
+real-taste-detector/app.js        # 스크립트 (index.html과 같은 폴더에 유지)
 ```
 
 ## Pickle 스토어

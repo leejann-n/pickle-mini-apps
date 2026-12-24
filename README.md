@@ -6,13 +6,13 @@
 <i>전화공포 뿌수기</i> · <i>찐맛집 판독기</i> — 2026-12-24 Pickle 미니앱 스토어 공개</p>
 
 <p>
-  <img src="https://img.shields.io/badge/Single_HTML-E03E36?style=for-the-badge&logo=html5&logoColor=white" alt="Single HTML" height="28">
+  <img src="https://img.shields.io/badge/HTML_CSS_JS-E03E36?style=for-the-badge&logo=html5&logoColor=white" alt="HTML + CSS + JS" height="28">
   <img src="https://img.shields.io/badge/Zero_Backend-1C1917?style=for-the-badge" alt="Zero Backend" height="28">
   <img src="https://img.shields.io/badge/Pickle_Store-Published-0D9468?style=for-the-badge" alt="Pickle Store Published" height="28">
   <img src="https://img.shields.io/badge/Released-2026--12--24-57534E?style=for-the-badge" alt="Released 2026-12-24" height="28">
 </p>
 
-<p><sub>HTML 한 파일 · 빌드 없음 · 서버 없음 · 모든 기록은 브라우저 <code>localStorage</code>에만</sub></p>
+<p><sub><code>index.html</code> + <code>style.css</code> + <code>app.js</code> · 빌드 없음 · 서버 없음 · 모든 기록은 브라우저 <code>localStorage</code>에만</sub></p>
 
 </div>
 
@@ -164,9 +164,9 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| **단일 HTML** | HTML·CSS·JavaScript가 각 `index.html` 한 파일에 모두 들어 있습니다. |
+| **HTML · CSS · JS 분리** | 각 앱이 `index.html`(마크업) · `style.css`(스타일) · `app.js`(로직) 세 파일로 나뉜 정적 웹 구조입니다. |
 | **무빌드 · 무설치** | 프레임워크도, 번들러도, `npm install`도 필요 없습니다. 파일을 열면 바로 동작합니다. |
-| **무외부 의존성** | 외부 스크립트·스타일시트·웹폰트 파일을 불러오지 않는 자체 완결형 HTML입니다. (Pretendard·Jua 등은 기기에 있을 때만 적용되는 폰트 이름 참조) |
+| **무외부 의존성** | 외부 스크립트·스타일시트·웹폰트 파일을 불러오지 않는 자체 완결형 정적 웹 앱입니다. 스타일과 스크립트는 같은 폴더의 `style.css` · `app.js`를 상대 경로로 불러옵니다. (Pretendard·Jua 등은 기기에 있을 때만 적용되는 폰트 이름 참조) |
 | **저장은 `localStorage`만** | 서버도 외부 API도 없습니다. 기록은 그 브라우저에만 남고, 어디로도 전송하지 않습니다. |
 | **모바일 우선 UI** | 휴대폰 세로 화면에 맞춘 반응형 레이아웃과 안전 영역(`safe-area-inset`) 대응. |
 | **터치 UX** | 누르면 쏙 들어가는 입체 버튼과 넉넉한 터치 영역, 입력 포커스 시 강조 스타일. |
@@ -198,10 +198,14 @@ pickle-mini-apps/
 │   └── real-taste-detector-3.png    #   가게 분석 · 새 가게 판독 요청
 ├── call-fear-breaker/
 │   ├── README.md
-│   └── index.html                   # 전화공포 뿌수기 (단일 HTML)
+│   ├── index.html                   # 전화공포 뿌수기 — 마크업
+│   ├── style.css                    #   스타일
+│   └── app.js                       #   로직
 └── real-taste-detector/
     ├── README.md
-    └── index.html                   # 찐맛집 판독기 (단일 HTML)
+    ├── index.html                   # 찐맛집 판독기 — 마크업
+    ├── style.css                    #   스타일
+    └── app.js                       #   로직
 ```
 
 ---
@@ -217,7 +221,7 @@ real-taste-detector/index.html    # 또는 real-taste-detector/README.md 참고
 
 - 정적 호스팅(GitHub Pages, Netlify, Vercel 등)에 폴더째 올려도 그대로 동작합니다.
 - Pickle 앱을 쓰신다면 Pickle 미니앱 스토어에서 `전화공포 뿌수기`, `찐맛집 판독기`를 검색해 바로 사용할 수 있습니다.
-- 외부 스크립트·외부 스타일시트·폰트 파일을 불러오지 않는 자체 완결형 HTML입니다.
+- 외부 스크립트·외부 스타일시트·폰트 파일을 불러오지 않는 자체 완결형 정적 웹 앱입니다. (`index.html` · `style.css` · `app.js`는 항상 같은 폴더에 두세요.)
 
 ---
 
